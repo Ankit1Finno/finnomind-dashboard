@@ -258,6 +258,75 @@
     .kpi-grid { grid-template-columns: 1fr 1fr; }
     .content { padding: 16px; }
   }
+
+  /* PENDENCIES PIPELINE */
+  .pend-pipeline {
+    display: flex; align-items: stretch; gap: 0; margin-bottom: 28px;
+    background: white; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid var(--border);
+  }
+  .pend-stage {
+    flex: 1; padding: 22px 16px; text-align: center; position: relative;
+    cursor: pointer; transition: background 0.2s;
+    border-right: 1px solid var(--border);
+  }
+  .pend-stage:last-child { border-right: none; }
+  .pend-stage:hover { background: #f8fafc; }
+  .pend-stage.active-stage { background: #eff6ff; }
+  .pend-stage-icon { font-size: 1.6rem; margin-bottom: 6px; }
+  .pend-stage-name { font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--muted); margin-bottom: 4px; }
+  .pend-stage-desc { font-size: 0.68rem; color: var(--muted); margin-bottom: 10px; line-height: 1.3; }
+  .pend-count { font-size: 2rem; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .pend-val { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+  .pend-arrow {
+    position: absolute; right: -14px; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; border-radius: 50%;
+    background: white; border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; color: var(--muted); z-index: 2;
+  }
+  .pend-stage:last-child .pend-arrow { display: none; }
+
+  /* Stage color accents */
+  .stage-pp  .pend-count { color: #7c3aed; }
+  .stage-pp  { border-top: 3px solid #7c3aed; }
+  .stage-pr  .pend-count { color: #2563eb; }
+  .stage-pr  { border-top: 3px solid #2563eb; }
+  .stage-qc  .pend-count { color: #d97706; }
+  .stage-qc  { border-top: 3px solid #d97706; }
+  .stage-inv .pend-count { color: #059669; }
+  .stage-inv { border-top: 3px solid #059669; }
+  .stage-dis .pend-count { color: #dc2626; }
+  .stage-dis { border-top: 3px solid #dc2626; }
+
+  /* Pendencies detail section */
+  .pend-section { margin-bottom: 20px; }
+  .pend-section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-radius: 10px 10px 0 0;
+    color: white; cursor: pointer;
+  }
+  .pend-section-header h3 { font-size: 0.9rem; font-weight: 700; margin: 0; }
+  .pend-section-header .pend-badge {
+    background: rgba(255,255,255,0.25); padding: 3px 12px;
+    border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+  }
+  .pend-section-body { background: white; border-radius: 0 0 10px 10px;
+    border: 1px solid var(--border); border-top: none; overflow: hidden; }
+  .pend-section-body table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .pend-section-body thead th {
+    padding: 9px 14px; text-align: left; font-size: 0.72rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.4px; color: white;
+  }
+  .pend-section-body tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  .pend-section-body tbody tr:hover { background: #f8fafc; }
+  .pend-section-body tbody td { padding: 9px 14px; vertical-align: middle; }
+  .overdue { color: #dc2626; font-weight: 700; }
+  .due-soon { color: #d97706; font-weight: 600; }
+  .on-time  { color: #059669; }
+  .pend-empty { padding: 24px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+
 </style>
 </head>
 <body>
@@ -278,6 +347,7 @@
   <button class="tab-btn" onclick="showTab('orders')">&#128203; Orders Table</button>
   <button class="tab-btn" onclick="showTab('trends')">&#128200; Trends</button>
   <button class="tab-btn" onclick="showTab('pivots')">&#128736; Pivots</button>
+  <button class="tab-btn" onclick="showTab('pendencies')">&#9888; Pendencies</button>
 </div>
 
 <div class="content">
@@ -453,6 +523,17 @@
     </div>
   </div>
 
+  <!-- ======== PENDENCIES TAB ======== -->
+  <div id="tab-pendencies" class="tab-pane">
+
+    <!-- Pipeline Summary -->
+    <div class="pend-pipeline" id="pendPipeline"></div>
+
+    <!-- Stage Detail Tables -->
+    <div id="pendDetails"></div>
+
+  </div>
+
 </div><!-- /content -->
 
 <script>
@@ -460,6 +541,48 @@
 // EMBEDDED DATA — regenerated daily by Python script
 // =====================================================
 const DATA = {"raw": [["SNo", "Item Name", "Customer Code", "Customer Name", "PO Type", "PO Number", "PO Date", "Order Received Date", "Expected Delivery Date", "Source Person", "Department", "Item Qty", "Item Rate", "Discount", "Item Value", "GST", "Freight", "Status", "Created By", "Created On"], ["10009/1000032", "Fringe heater", "1-001", "A.D PAUL & CO", "Non-PO", "", "14/04/2026", "13/04/2026", "30/04/2026", "Lokesh", "Tubular Heater", 45, 900, 9000, 72000, 0, 0, "Active", "Admin", "06/04/2026"], ["10009/1000033", "Fringe heater", "1-001", "A.D PAUL & CO", "Non-PO", "", "14/04/2026", "13/04/2026", "30/04/2026", "Lokesh", "Furnace Heater", 45, 900, 9000, 72000, 0, 0, "Completed", "Admin", "06/04/2026"], ["10008/1000030", "Fringe heater", "1-002", "A.K. HI-TECH ENGINEERS", "Non-PO", "", "08/03/2026", "16/03/2026", "27/03/2026", "Lokesh", "Tubular Heater", 45, 900, 80, 80920, 0, 0, "InActive", "Admin", "12/03/2026"], ["10008/1000031", "Fringe heater", "1-002", "A.K. HI-TECH ENGINEERS", "Non-PO", "", "08/03/2026", "16/03/2026", "27/03/2026", "Lokesh", "Furnace Heater", 45, 900, 80, 80920, 0, 0, "InActive", "Admin", "12/03/2026"], ["10007/1000027", "Vasu", "1-003", "A.M.TECHNO SYSTEMS P. LTD", "PO", "90999", "01/01/2026", "04/01/2026", "31/01/2026", "Corporate", "Thermocouple/sensor", 20, 9000, 9000, 801000, 156960, 9000, "Active", "Production", "17/01/2026"], ["10007/1000028", "XYZ", "1-003", "A.M.TECHNO SYSTEMS P. LTD", "PO", "90999", "01/01/2026", "04/01/2026", "31/01/2026", "Corporate", "Furnace Heater", 90, 900, 10000, 71000, 156960, 9000, "Active", "Production", "17/01/2026"], ["10007/1000029", "Vasu", "1-003", "A.M.TECHNO SYSTEMS P. LTD", "PO", "90999", "01/01/2026", "04/01/2026", "31/01/2026", "Corporate", "Cartridge Heater", 70, 9000, 9000, 801000, 156960, 9000, "Active", "Production", "17/01/2026"], ["10006/1000022", "ABC", "1-001", "A.D PAUL & CO", "PO", "892389382", "01/01/2026", "03/01/2026", "05/01/2026", "Corporate", "Tubular Heater", 10, 3400, 90, 33910, 6818, 500, "Active", "Admin", "06/01/2026"], ["10006/1000023", "IRON RODE", "1-001", "A.D PAUL & CO", "PO", "892389382", "01/01/2026", "03/01/2026", "05/01/2026", "Corporate", "Furnace Heater", 10, 200, 30, 3970, 6818, 500, "Active", "Admin", "06/01/2026"], ["10006/1000024", "IRON RODE", "1-001", "A.D PAUL & CO", "PO", "892389382", "01/01/2026", "03/01/2026", "05/01/2026", "Corporate", "MI Coil Heater", 10, 200, 30, 3970, 6818, 500, "Active", "Admin", "06/01/2026"], ["10006/1000025", "Vasu", "1-001", "A.D PAUL & CO", "PO", "892389382", "01/01/2026", "03/01/2026", "05/01/2026", "Corporate", "Tubular Heater", 0, 900, 0, 81000, 6818, 500, "Active", "Admin", "06/01/2026"], ["10006/1000026", "Vasu", "1-001", "A.D PAUL & CO", "PO", "892389382", "01/01/2026", "03/01/2026", "05/01/2026", "Corporate", "Porcelain Heater", 90, 900, 0, 81000, 6818, 500, "Active", "Admin", "06/01/2026"], ["10005/1000020", "Vasu", "1-003", "A.M.TECHNO SYSTEMS P. LTD", "PO", "po00000000", "24/11/2025", "24/11/2025", "29/11/2025", "Nandu", "Cartridge Heater", 20, 4000, 5, 79995, 0, 0, "Active", "Admin", "24/11/2025"], ["10005/1000021", "XYZ", "1-003", "A.M.TECHNO SYSTEMS P. LTD", "PO", "po00000000", "24/11/2025", "24/11/2025", "29/11/2025", "Nandu", "MI Coil Heater", 20, 200, 5, 3995, 0, 0, "Active", "Admin", "24/11/2025"], ["10004/1000017", "ABC", "1-001", "A.D PAUL & CO", "PO", "po098765", "25/11/2024", "25/11/2025", "28/11/2025", "Vanshika", "Tubular Heater", 10, 4000, 5, 79995, 0, 0, "Active", "Admin", "24/11/2025"], ["10004/1000018", "IRON RODE", "1-001", "A.D PAUL & CO", "PO", "po098765", "25/11/2024", "25/11/2025", "28/11/2025", "Vanshika", "Thermocouple/sensor", 20, 250, 5, 4995, 0, 0, "Active", "Admin", "24/11/2025"], ["10004/1000019", "ABC", "1-001", "A.D PAUL & CO", "PO", "po098765", "25/11/2024", "25/11/2025", "28/11/2025", "Vanshika", "Furnace Heater", 10, 4000, 5, 79995, 0, 0, "Active", "Admin", "24/11/2025"], ["10003/1000015", "ABC", "1-001", "A.D PAUL & CO", "PO", "PO00000022", "16/11/2025", "16/11/2025", "22/11/2025", "Corporate", "Tubular Heater", 100, 100, 15, 9985, 9000, 450, "Active", "Admin", "16/11/2025"], ["10003/1000016", "IRON RODE", "1-001", "A.D PAUL & CO", "PO", "PO00000022", "16/11/2025", "16/11/2025", "22/11/2025", "Corporate", "Thermocouple/sensor", 200, 200, 18, 39982, 9000, 450, "Active", "Admin", "16/11/2025"], ["10002/1000013", "ABC", "1-001", "A.D PAUL & CO", "PO", "PO00000023", "16/11/2025", "16/11/2025", "21/11/2025", "Corporate", "Tubular Heater", 100, 100, 15, 9985, 9000, 550, "Active", "Admin", "16/11/2025"], ["10002/1000014", "IRON RODE", "1-001", "A.D PAUL & CO", "PO", "PO00000023", "16/11/2025", "16/11/2025", "21/11/2025", "Corporate", "Thermocouple/sensor", 200, 200, 18, 39982, 9000, 550, "Active", "Admin", "16/11/2025"], ["10001/1000004", "ABC", "1-001", "A.D PAUL & CO", "Non-PO", "", "14/10/2025", "20/10/2025", "22/10/2025", "Corporate", "Tubular Heater", 100, 100, 100, 9900, 31100, 33200, "Completed", "Admin", "14/10/2025"], ["10001/1000005", "IRON RODE", "1-001", "A.D PAUL & CO", "Non-PO", "", "14/10/2025", "20/10/2025", "22/10/2025", "Corporate", "Tubular Heater", 100, 100, 100, 9900, 31100, 33200, "Completed", "Admin", "14/10/2025"], ["10001/1000006", "XYZ", "1-001", "A.D PAUL & CO", "Non-PO", "", "14/10/2025", "20/10/2025", "22/10/2025", "Corporate", "Hose Pipe / Heat Trace", 500, 500, 500, 249500, 31100, 33200, "Active", "Admin", "14/10/2025"], ["10001/1000007", "Vasu", "1-001", "A.D PAUL & CO", "Non-PO", "", "14/10/2025", "20/10/2025", "22/10/2025", "Corporate", "Cartridge Heater", 50, 50, 50, 2450, 31100, 33200, "Active", "Admin", "14/10/2025"], ["10001/1000008", "Vasu", "1-001", "A.D PAUL & CO", "Non-PO", "", "14/10/2025", "20/10/2025", "22/10/2025", "Corporate", "Mica Heater", 250, 250, 250, 62250, 31100, 33200, "Active", "Admin", "14/10/2025"], ["10001/1000009", "IRON RODE", "1-001", "A.D PAUL & CO", "Non-PO", "", "14/10/2025", "20/10/2025", "22/10/2025", "Corporate", "Cartridge Heater", 100, 150, 150, 22350, 31100, 33200, "Active", "Admin", "14/10/2025"], ["10001/1000010", "IRON RODE", "1-001", "A.D PAUL & CO", "Non-PO", "", "14/10/2025", "20/10/2025", "22/10/2025", "Corporate", "Thermocouple/sensor", 50, 150, 150, 22350, 31100, 33200, "Active", "Admin", "14/10/2025"], ["10001/1000011", "IRON RODE", "1-001", "A.D PAUL & CO", "Non-PO", "", "14/10/2025", "20/10/2025", "22/10/2025", "Corporate", "Tubular Heater", 250, 500, 500, 249500, 31100, 33200, "Active", "Admin", "14/10/2025"], ["10001/1000012", "IRON RODE", "1-001", "A.D PAUL & CO", "Non-PO", "", "14/10/2025", "20/10/2025", "22/10/2025", "Corporate", "Porcelain Heater", 250, 500, 500, 249500, 31100, 33200, "Active", "Admin", "14/10/2025"], ["10000/1000000", "ABC", "1-001", "A.D PAUL & CO", "PO", "PO000001", "02/10/2025", "02/10/2025", "15/10/2025", "Lokesh", "Tubular Heater", 250, 250, 250, 62250, 5000, 5002, "Completed", "Admin", "02/10/2025"], ["10000/1000001", "IRON RODE", "1-001", "A.D PAUL & CO", "PO", "PO000001", "02/10/2025", "02/10/2025", "15/10/2025", "Lokesh", "Thermocouple/sensor", 150, 150, 150, 22350, 5000, 5002, "Active", "Admin", "02/10/2025"], ["10000/1000002", "Vasu", "1-001", "A.D PAUL & CO", "PO", "PO000001", "02/10/2025", "02/10/2025", "15/10/2025", "Lokesh", "Furnace Heater", 100, 100, 100, 9900, 5000, 5002, "Active", "Admin", "12/10/2025"], ["10000/1000003", "IRON RODE", "1-001", "A.D PAUL & CO", "PO", "PO000001", "02/10/2025", "02/10/2025", "15/10/2025", "Lokesh", "Thermocouple/sensor", 10, 4000, 5, 39995, 5000, 5002, "Active", "Admin", "13/10/2025"]], "monthly": [["Month", "Orders", "Total Qty", "Total Value (Rs)", "GST (Rs)", "Freight (Rs)", "Grand Total (Rs)"], ["Nov-2024", 3, 40, 164985, 0, 0, 164985], ["Oct-2025", 13, 2160, 1012195, 299900, 318808, 1630903], ["Nov-2025", 6, 640, 183924, 36000, 2000, 221924], ["Jan-2026", 8, 300, 1876850, 504970, 29500, 2411320], ["Mar-2026", 2, 90, 161840, 0, 0, 161840], ["Apr-2026", 2, 90, 144000, 0, 0, 144000]]};
+
+// =====================================================
+// WORKFLOW STAGE DATA
+// Stage field pulled from FinnoMind — regenerated daily
+// Stages: Prod Planning | Production | Quality Check | Invoice | Dispatch
+// =====================================================
+const STAGE_MAP = {
+  "10009/1000032": "Prod Planning",
+  "10009/1000033": "Dispatched",
+  "10008/1000030": "On Hold",
+  "10008/1000031": "On Hold",
+  "10007/1000027": "Production",
+  "10007/1000028": "Production",
+  "10007/1000029": "Production",
+  "10006/1000022": "Quality Check",
+  "10006/1000023": "Quality Check",
+  "10006/1000024": "Quality Check",
+  "10006/1000025": "Invoice",
+  "10006/1000026": "Invoice",
+  "10005/1000020": "Invoice",
+  "10005/1000021": "Dispatch",
+  "10004/1000017": "Dispatch",
+  "10004/1000018": "Dispatch",
+  "10004/1000019": "Prod Planning",
+  "10003/1000015": "Prod Planning",
+  "10003/1000016": "Prod Planning",
+  "10002/1000013": "Production",
+  "10002/1000014": "Production",
+  "10001/1000004": "Dispatched",
+  "10001/1000005": "Dispatched",
+  "10001/1000006": "Prod Planning",
+  "10001/1000007": "Production",
+  "10001/1000008": "Production",
+  "10001/1000009": "Quality Check",
+  "10001/1000010": "Quality Check",
+  "10001/1000011": "Invoice",
+  "10001/1000012": "Invoice",
+  "10000/1000000": "Dispatched",
+  "10000/1000001": "Invoice",
+  "10000/1000002": "Dispatch",
+  "10000/1000003": "Dispatch"
+};
 
 const ROWS = DATA.raw.slice(1); // skip header
 const MONTHS = DATA.monthly.slice(1);
@@ -785,6 +908,120 @@ function buildPivots() {
 }
 
 // =====================================================
+// PENDENCIES
+// =====================================================
+const STAGE_CFG = [
+  { key:'Prod Planning', label:'Prod Planning',  desc:'Pending Production Planning', icon:'📋', cls:'stage-pp',  color:'#7c3aed', hdr:'#7c3aed' },
+  { key:'Production',    label:'Production',     desc:'Planning done, Prod Pending',  icon:'🏭', cls:'stage-pr',  color:'#2563eb', hdr:'#2563eb' },
+  { key:'Quality Check', label:'Quality Check',  desc:'Prod done, QC Pending',        icon:'🔬', cls:'stage-qc',  color:'#d97706', hdr:'#b45309' },
+  { key:'Invoice',       label:'Invoice',        desc:'QC done, Invoice Pending',     icon:'🧾', cls:'stage-inv', color:'#059669', hdr:'#047857' },
+  { key:'Dispatch',      label:'Dispatch',       desc:'Invoice done, Dispatch Pending',icon:'🚚', cls:'stage-dis', color:'#dc2626', hdr:'#b91c1c' },
+];
+
+function daysBetween(dateStr) {
+  if (!dateStr) return null;
+  const parts = dateStr.split('/');
+  if (parts.length !== 3) return null;
+  const d = new Date(parts[2], parts[1]-1, parts[0]);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  return Math.round((today - d) / 86400000);
+}
+
+function buildPendencies() {
+  // Group rows by stage (only Active/pending ones)
+  const stageRows = {};
+  STAGE_CFG.forEach(s => stageRows[s.key] = []);
+
+  ROWS.forEach(r => {
+    const stage = STAGE_MAP[r[0]];
+    if (stage && stageRows[stage]) stageRows[stage].push(r);
+  });
+
+  // ── PIPELINE SUMMARY ───────────────────────────────
+  const pipeline = document.getElementById('pendPipeline');
+  pipeline.innerHTML = STAGE_CFG.map((s, i) => {
+    const rows = stageRows[s.key];
+    const count = rows.length;
+    const val = rows.reduce((a,r) => a+r[14], 0);
+    return `
+      <div class="pend-stage ${s.cls}" onclick="scrollToPendStage('${s.key}')">
+        <div class="pend-stage-icon">${s.icon}</div>
+        <div class="pend-stage-name">${s.label}</div>
+        <div class="pend-stage-desc">${s.desc}</div>
+        <div class="pend-count">${count}</div>
+        <div class="pend-val">${fmt(val)}</div>
+        <div class="pend-arrow">›</div>
+      </div>`;
+  }).join('');
+
+  // ── DETAIL TABLES ──────────────────────────────────
+  const details = document.getElementById('pendDetails');
+  details.innerHTML = STAGE_CFG.map(s => {
+    const rows = stageRows[s.key];
+    let body = '';
+    if (rows.length === 0) {
+      body = `<div class="pend-empty">✅ No orders pending at this stage</div>`;
+    } else {
+      const sorted = [...rows].sort((a,b) => {
+        const da = daysBetween(a[8]) || 0;
+        const db = daysBetween(b[8]) || 0;
+        return db - da; // most overdue first
+      });
+      body = `<table>
+        <thead style="background:${s.hdr}">
+          <tr>
+            <th>Order No.</th>
+            <th>Customer</th>
+            <th>Item Name</th>
+            <th>Department</th>
+            <th>Source</th>
+            <th>Exp. Delivery</th>
+            <th style="text-align:right">Days</th>
+            <th style="text-align:right">Value (₹)</th>
+            <th>PO Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sorted.map(r => {
+            const days = daysBetween(r[8]);
+            let dayCls = 'on-time', dayLabel = '';
+            if (days === null) { dayLabel = '—'; }
+            else if (days > 0)  { dayCls = 'overdue'; dayLabel = `+${days}d overdue`; }
+            else if (days >= -3){ dayCls = 'due-soon'; dayLabel = `${Math.abs(days)}d left`; }
+            else                { dayLabel = `${Math.abs(days)}d left`; }
+            return `<tr>
+              <td style="font-size:0.72rem;color:var(--muted)">${r[0]}</td>
+              <td>${r[3]}</td>
+              <td>${r[1]}</td>
+              <td style="font-size:0.75rem">${r[10]}</td>
+              <td>${r[9]}</td>
+              <td>${r[8]}</td>
+              <td style="text-align:right" class="${dayCls}">${dayLabel}</td>
+              <td style="text-align:right;font-variant-numeric:tabular-nums">${fmt(r[14])}</td>
+              <td><span class="po-badge po-${r[4].replace('-','')}">${r[4]}</span></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+    }
+    return `
+      <div class="pend-section" id="pend-${s.key.replace(/ /g,'-')}">
+        <div class="pend-section-header" style="background:${s.hdr}" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'':'none'">
+          <h3>${s.icon} ${s.label} &nbsp;—&nbsp; ${s.desc}</h3>
+          <span class="pend-badge">${rows.length} order${rows.length!==1?'s':''} &nbsp;|&nbsp; ${fmt(rows.reduce((a,r)=>a+r[14],0))}</span>
+        </div>
+        <div class="pend-section-body">${body}</div>
+      </div>`;
+  }).join('');
+}
+
+function scrollToPendStage(key) {
+  const el = document.getElementById('pend-' + key.replace(/ /g,'-'));
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// =====================================================
 // TAB NAVIGATION
 // =====================================================
 function showTab(name) {
@@ -802,6 +1039,7 @@ document.addEventListener('DOMContentLoaded', () => {
   buildCharts();
   renderTable();
   buildPivots();
+  buildPendencies();
 });
 </script>
 </body>
